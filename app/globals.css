@@ -1,0 +1,54 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --wb-red: #be1622;
+  --wb-ink: #0a0a0a;
+  --wb-sand: #f3ece1;
+}
+
+html,
+body {
+  background: #ffffff;
+  color: var(--wb-ink);
+  font-family:
+    Inter,
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Helvetica,
+    Arial,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-wb-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn-primary {
+    @apply btn bg-wb-500 text-white hover:bg-wb-600;
+  }
+  .btn-ghost {
+    @apply btn bg-transparent text-ink-900 hover:bg-ink-50;
+  }
+  .btn-outline {
+    @apply btn border border-ink-200 text-ink-900 hover:bg-ink-50;
+  }
+  .btn-danger {
+    @apply btn bg-wb-700 text-white hover:bg-wb-800;
+  }
+  .card {
+    @apply rounded-lg border border-ink-100 bg-white shadow-card;
+  }
+  .input {
+    @apply w-full rounded-md border border-ink-200 bg-white px-3 py-2 text-sm text-ink-900 placeholder-ink-400 focus:border-wb-500 focus:outline-none focus:ring-1 focus:ring-wb-500;
+  }
+  .label {
+    @apply mb-1 block text-sm font-medium text-ink-700;
+  }
+  .chip {
+    @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium;
+  }
+}

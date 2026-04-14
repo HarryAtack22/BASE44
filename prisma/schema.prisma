@@ -1,0 +1,96 @@
+// Prisma schema for Wienerberger Customer Portal
+// Using SQLite for zero-config local dev. Swap `provider` to "postgresql"
+// and update DATABASE_URL for production.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Customer {
+  id              String   @id @default(cuid())
+  email           String   @unique
+  passwordHash    String
+  companyName     String
+  contactName     String
+  phone           String?
+  addressLine1    String
+  addressLine2    String?
+  city            String
+  postcode        String
+  country         String   @default("United Kingdom")
+  // Percentage discount applied to every brick SKU for this customer.
+  // e.g. 12.5 = 12.5% off base price.
+  discountPercent Float    @default(0)
+  creditLimit     Float    @default(0)
+  accountNumber   String   @unique
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  orders Order[]
+}
+
+model Product {
+  id          String   @id @default(cuid())
+  sku         String   @unique
+  name        String
+  description String
+  category    String   // e.g. "Facing Brick", "Engineering Brick", "Paver"
+  colour      String
+  texture     String
+  unit        String   @default("pack") // pack, pallet, each
+  packSize    Int      @default(500)    // bricks per pack
+  basePrice   Float    // price per unit (pack) before discount
+  stockQty    Int      @default(0)
+  imageUrl    String?
+  leadTimeDays Int     @default(10)
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  orderItems OrderItem[]
+}
+
+model Order {
+  id                String       @id @default(cuid())
+  orderNumber       String       @unique
+  customerId        String
+  customer          Customer     @relation(fields: [customerId], references: [id])
+  // OrderStatus: PENDING | CONFIRMED | SCHEDULED | IN_TRANSIT | DELIVERED | CANCELLED
+  // Stored as a string because SQLite does not support enums.
+  status            String       @default("PENDING")
+  orderDate         DateTime     @default(now())
+  requestedDelivery DateTime
+  scheduledDelivery DateTime?
+  shippingAddress   String
+  notes             String?
+  subtotal          Float
+  discountTotal     Float
+  total             Float
+  cancelledAt       DateTime?
+  cancelReason      String?
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+
+  items OrderItem[]
+}
+
+model OrderItem {
+  id              String   @id @default(cuid())
+  orderId         String
+  order           Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId       String
+  product         Product  @relation(fields: [productId], references: [id])
+  sku             String   // snapshot
+  name            String   // snapshot
+  quantity        Int
+  unitBasePrice   Float    // snapshot of base price
+  discountPercent Float    // snapshot of customer discount at order time
+  unitNetPrice    Float    // unitBasePrice * (1 - discountPercent/100)
+  lineTotal       Float    // unitNetPrice * quantity
+}
+
